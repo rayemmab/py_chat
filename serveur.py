@@ -4,17 +4,17 @@ import threading
 import sqlite3
 from datetime import datetime
 
-# Configuration
+# configuration
 HOST = "127.0.0.1"
 PORT = 6000
 DB = "chat.db"
 
-# Données partagées
+# données partagées
 utilisateurs = {}
 verrou = threading.Lock()
 
 
-# Initialisation de la base SQLite
+# initialisation de la bdd
 def initialiser_bdd():
     connexion = sqlite3.connect(DB)
     curseur = connexion.cursor()
@@ -32,7 +32,7 @@ def initialiser_bdd():
     connexion.close()
 
 
-# Enregistrer un message
+# enregistrement d'un message
 def enregistrer_message(pseudo, contenu):
     date = datetime.now().strftime("%H:%M")
 
@@ -47,7 +47,7 @@ def enregistrer_message(pseudo, contenu):
     return date
 
 
-# Récupérer l'historique
+# je recup l'historique
 def recuperer_messages():
     connexion = sqlite3.connect(DB)
     curseur = connexion.cursor()
@@ -62,20 +62,20 @@ def recuperer_messages():
     return messages
 
 
-# Envoyer du texte au client
+# envoyer du texte au client
 def envoyer(client, texte):
     client.sendall(texte.encode("utf-8"))
 
 
-# Gestion d'un client
+# gestion du client
 def gerer_client(client, adresse):
     pseudo = None
 
-    # Créer un lecteur de lignes
+    # créer un lecteur de lignes
     lecteur = client.makefile("r", encoding="utf-8")
 
     try:
-        # Demander un pseudonyme
+        # demande du pseudo
         while True:
             envoyer(client, "Choisissez votre pseudo > ")
             pseudo_saisi = lecteur.readline()
@@ -89,6 +89,7 @@ def gerer_client(client, adresse):
                 envoyer(client, "Le pseudo ne peut pas être vide.\n")
                 continue
 
+            # protéger les données partagées
             with verrou:
                 if pseudo_saisi in utilisateurs:
                     envoyer(client, "Ce pseudo est déjà utilisé.\n")
@@ -102,7 +103,7 @@ def gerer_client(client, adresse):
         print(f"[+] {pseudo} a rejoint le chat depuis {adresse}")
         envoyer(client, f"Bienvenue {pseudo} !\n")
 
-        # Menu principal
+        # menu
         while True:
             menu = (
                 "\n--- MENU DU CHAT ---\n"
