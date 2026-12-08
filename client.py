@@ -6,7 +6,7 @@ PORT = 6000
 
 
 def recevoir_jusqua_prompt(client):
-    """Recevoir les données jusqu'à la fin du prompt."""
+    # recevoir les données jusqu'à la fin du prompt
     donnees = bytearray()
 
     while not donnees.endswith(b"> "):
@@ -17,11 +17,11 @@ def recevoir_jusqua_prompt(client):
 
         donnees.extend(bloc)
 
-    # Décoder seulement après avoir reçu tous les octets
+    # décoder seulement après avoir reçu tous les octets
     return donnees.decode("utf-8")
 
 
-# Création et connexion du client
+# création et connexion du client
 client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 try:
